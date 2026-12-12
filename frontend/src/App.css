@@ -1,0 +1,23 @@
+
+.app {
+  text-align: center;
+  padding: 80px 20px;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #1e3a5f;
+}
+
+h2 {
+  color: #555;
+}
+
+p {
+  margin-top: 30px;
+}
+
+strong {
+  color: #16803c;
+  font-size: 20px;
+}
