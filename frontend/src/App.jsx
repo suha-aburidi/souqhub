@@ -1,79 +1,45 @@
 
-import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
-  Link,
 } from "react-router-dom";
 
-import CustomerPage from "./pages/customer/CustomerPage";
+import HomePage from "./pages/customer/HomePage";
+import CataloguePage from "./pages/customer/CataloguePage";
+import ProductPage from "./pages/customer/ProductPage";
+import CartPage from "./pages/customer/CartPage";
+import CheckoutPage from "./pages/customer/CheckoutPage";
+import OrdersPage from "./pages/customer/OrdersPage";
+import OrderPage from "./pages/customer/OrderPage";
+import CustomerNavbar from "./components/customer/CustomerNavbar";
+import { CartProvider } from "./components/customer/CartProvider";
 import MerchantPage from "./pages/merchant/MerchantPage";
 import AdminPage from "./pages/admin/AdminPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
-import { AccountControl, AuthProvider, ProtectedRoute } from "./auth/AuthProvider";
+import { AuthProvider, ProtectedRoute } from "./auth/AuthProvider";
 
 import "./App.css";
 
-function Home() {
-  const [message, setMessage] = useState("Connecting to backend...");
-
-  useEffect(() => {
-    fetch("http://localhost:5000/api/health")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Backend request failed");
-        }
-
-        return response.json();
-      })
-      .then((data) => {
-        setMessage(`${data.service} - ${data.status}`);
-      })
-      .catch(() => {
-        setMessage("Backend disconnected");
-      });
-  }, []);
-
-  return (
-    <div className="app">
-      <h1>Welcome to SouqHub</h1>
-      <h2>Multi-Tenant eCommerce Marketplace</h2>
-
-      <p>Backend Connection:</p>
-      <strong>{message}</strong>
-
-      <p>
-        SouqHub connects customers and independent merchants
-        through one centralized marketplace.
-      </p>
-    </div>
-  );
-}
+const customer = (page) => <ProtectedRoute role="customer">{page}</ProtectedRoute>;
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-      <nav
-        style={{
-          display: "flex",
-          gap: "20px",
-          padding: "20px",
-          flexWrap: "wrap",
-        }}
-      >
-        <Link to="/">Home</Link>
-        <Link to="/products">Products</Link>
-        <Link to="/merchant">Merchant</Link>
-        <Link to="/admin">Admin</Link>
-        <AccountControl />
-      </nav>
+      <CartProvider>
+      <CustomerNavbar />
 
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<CustomerPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<CataloguePage />} />
+        <Route path="/products/:id" element={<ProductPage />} />
+        <Route path="/search" element={<CataloguePage search />} />
+        <Route path="/cart" element={customer(<CartPage />)} />
+        <Route path="/checkout" element={customer(<CheckoutPage />)} />
+        <Route path="/orders" element={customer(<OrdersPage />)} />
+        <Route path="/orders/:id" element={customer(<OrderPage />)} />
         <Route path="/merchant/*" element={<ProtectedRoute role="merchant"><MerchantPage /></ProtectedRoute>} />
         <Route path="/admin/*" element={<ProtectedRoute role="admin"><AdminPage /></ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
@@ -84,6 +50,7 @@ export default function App() {
           element={<h1>404 - Page Not Found</h1>}
         />
       </Routes>
+      </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   );
