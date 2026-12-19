@@ -22,8 +22,8 @@ The system uses a shared database architecture with backend authorization and te
 - Backend: Node.js, Express
 - Database: MySQL 8.4, mysql2
 - Authentication: JWT, Password Hashing
-- Caching and Cart: Redis (integration pending)
-- Search: Elasticsearch (integration pending)
+- Caching and Cart: Redis
+- Search: Elasticsearch
 - Monitoring: Kibana (integration pending)
 - Version Control: Git, GitHub
 
@@ -54,7 +54,15 @@ The system uses a shared database architecture with backend authorization and te
 - Customer order history with pagination
 - Protected customer order details
 
-Checkout currently creates pending orders. Payment processing and Redis cart synchronization are not yet implemented.
+Checkout currently creates pending orders. Payment processing is not yet implemented.
+
+### Customer Website, Cart and Search
+
+- Home, catalogue, product details, search, cart, checkout, order history and order tracking pages
+- Catalogue from MySQL with category, store, currency and price filters
+- Shopping cart in Redis, with prices and stock read from MySQL
+- Product search in Elasticsearch with typo tolerance and category counts
+- Purchased products leave the cart after a confirmed order
 
 ## Project Structure
 
@@ -63,8 +71,8 @@ Checkout currently creates pending orders. Payment processing and Redis cart syn
 - `database/auth/` - Authentication schema and inspection scripts
 - `database/orders/` - Checkout receipts migration
 - `docs/` - Technical documentation and API contracts
-- `experiments/` - Advanced database experiments (planned)
-- `docker/` - Container configuration (planned)
+- `experiments/` - Advanced database experiments
+- `docker/` - Container configuration
 
 ## Requirements
 
@@ -74,7 +82,7 @@ Checkout currently creates pending orders. Payment processing and Redis cart syn
 - MySQL 8.4
 - Original course `shopdb` schema
 
-Redis, Elasticsearch, and Kibana are required for the complete project but are not needed to run the currently implemented authentication and order APIs.
+Redis is needed for the cart and Elasticsearch 8 for search. The other APIs run without them. Start both with `docker compose -f docker/customer-services.yml up -d`, then run `npm run search:reindex` in `backend/`.
 
 ## Database Setup
 
@@ -162,6 +170,20 @@ Authentication tokens are stored in browser memory. Refreshing the page requires
 
 Order endpoints require an authenticated customer.
 
+### Catalogue, Search and Cart
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/products` | Browse products |
+| GET | `/api/products/filters` | Categories, stores and currencies |
+| GET | `/api/products/:id` | Product details |
+| GET | `/api/search/products` | Search products |
+| GET | `/api/cart` | Customer cart |
+| POST | `/api/cart/items` | Add a product |
+| PATCH | `/api/cart/items/:id` | Change a quantity |
+| DELETE | `/api/cart/items/:id` | Remove a product |
+| POST | `/api/cart/purchased` | Remove purchased lines after checkout |
+
 Merchant authorization middleware is available for integration into merchant routes.
 
 ## Documentation
@@ -172,16 +194,16 @@ Merchant authorization middleware is available for integration into merchant rou
 - `docs/AUTHORIZATION.md` - Authorization and tenant isolation
 - `docs/AUTH_FRONTEND.md` - Frontend authentication integration
 - `docs/ORDERS_API.md` - Checkout and Orders API documentation
+- `docs/CUSTOMER_API.md` - Catalogue, search and cart API and setup
+- `experiments/query-performance/README.md` - Query performance diagnosis
+- `experiments/indexing/README.md` - Indexing experiments
 
 ## Current Integration Status
 
 The following components are planned or awaiting team integration:
 
-- Redis cart integration
-- Elasticsearch product search
 - Kibana monitoring
 - Merchant products and inventory APIs
-- Frontend checkout and order history
 - Payment processing
 - Transaction isolation experiments
 - Dedicated concurrency experiments
