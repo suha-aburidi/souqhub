@@ -11,6 +11,8 @@ import CustomerPage from "./pages/customer/CustomerPage";
 import MerchantPage from "./pages/merchant/MerchantPage";
 import AdminPage from "./pages/admin/AdminPage";
 import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
+import { AccountControl, AuthProvider, ProtectedRoute } from "./auth/AuthProvider";
 
 import "./App.css";
 
@@ -53,6 +55,7 @@ function Home() {
 export default function App() {
   return (
     <BrowserRouter>
+      <AuthProvider>
       <nav
         style={{
           display: "flex",
@@ -65,21 +68,23 @@ export default function App() {
         <Link to="/products">Products</Link>
         <Link to="/merchant">Merchant</Link>
         <Link to="/admin">Admin</Link>
-        <Link to="/login">Login</Link>
+        <AccountControl />
       </nav>
 
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<CustomerPage />} />
-        <Route path="/merchant/*" element={<MerchantPage />} />
-        <Route path="/admin/*" element={<AdminPage />} />
+        <Route path="/merchant/*" element={<ProtectedRoute role="merchant"><MerchantPage /></ProtectedRoute>} />
+        <Route path="/admin/*" element={<ProtectedRoute role="admin"><AdminPage /></ProtectedRoute>} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         <Route
           path="*"
           element={<h1>404 - Page Not Found</h1>}
         />
       </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
