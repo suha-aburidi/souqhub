@@ -21,6 +21,13 @@ POST   /cart/items
 PATCH  /cart/items/:id
 DELETE /cart/items/:id
 
+Added during implementation:
+
+GET    /products/filters
+POST   /cart/purchased
+
+Formats and errors: [CUSTOMER_API.md](CUSTOMER_API.md)
+
 ## 3. Orders & Checkout — Suha
 
 POST /orders

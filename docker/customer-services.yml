@@ -1,0 +1,22 @@
+# Redis and Elasticsearch for local development.
+#   docker compose -f docker/customer-services.yml up -d
+# Ports are published on this computer only. Security is off in Elasticsearch,
+# so never use this file on a shared or public server.
+name: souqhub
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis-data:/data"]
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.9
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: ["elasticsearch-data:/usr/share/elasticsearch/data"]
+volumes:
+  redis-data:
+  elasticsearch-data:
