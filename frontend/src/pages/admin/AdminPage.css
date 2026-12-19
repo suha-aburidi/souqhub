@@ -1,70 +1,97 @@
-.sh-admin,
-.sh-admin * {
+/* SouqHub Admin — shared brand identity */
+
+.sh-admin {
+  --ink: #132f38;
+  --muted: #54666c;
+  --line: #d5dedd;
+  --teal: #07665e;
+  --deep: #103f44;
+  --gold: #ffbe66;
+  --surface: #f3f6f5;
+
+  display: flex;
+  min-height: 90vh;
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  color-scheme: light;
   box-sizing: border-box;
 }
 
-.sh-admin {
-  display: flex;
-  min-height: 90vh;
-  background: #f2f5fa;
-  color: #172337;
-  font-family: Arial, sans-serif;
-  text-align: left;
-  color-scheme: light;
-  border-radius: 12px;
-  overflow: hidden;
+.sh-admin * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sh-admin h1,
+.sh-admin h2,
+.sh-admin h3,
+.sh-admin p {
+  padding: 0;
+  margin: 0;
 }
 
 .sh-sidebar {
-  width: 215px;
+  width: 230px;
   flex-shrink: 0;
-  padding: 28px 18px;
-  background: #142337;
-  color: #ffffff;
+  padding: 30px 20px;
+  background: var(--deep);
+  color: #eef6f3;
 }
 
 .sh-brand {
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.sh-brand::before {
+  content: "✳";
+  color: var(--gold);
+  font-size: 28px;
 }
 
 .sh-sidebar p {
-  color: #94a3b8;
+  color: #b4ccca;
   font-size: 13px;
+  margin-top: 8px;
 }
 
 .sh-navigation {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 38px;
+  margin-top: 36px;
 }
 
 .sh-navigation a {
-  padding: 13px 16px;
+  padding: 12px 16px;
   border-radius: 9px;
-  color: #cbd5e1;
+  color: #eef6f3;
   font-size: 14px;
   text-decoration: none;
   transition: background 0.2s;
 }
 
 .sh-navigation a:hover {
-  background: #243650;
-  color: white;
+  background: #1c5559;
 }
 
 .sh-navigation a.active {
-  background: #2563eb;
-  color: #ffffff;
-  font-weight: 600;
+  background: var(--gold);
+  color: #3a2503;
+  font-weight: 700;
 }
 
 .sh-main {
   flex: 1;
   min-width: 0;
-  padding: 26px;
+  padding: clamp(16px, 3vw, 36px);
 }
 
 .sh-topbar {
@@ -73,91 +100,107 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #dce3eb;
-  margin-bottom: 25px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
 }
 
 .sh-heading {
-  margin: 20px 0 28px;
+  margin: 18px 0 28px;
 }
 
 .sh-heading h1 {
-  color: #142337;
-  font-size: 30px;
-  line-height: 1.2;
-  letter-spacing: -0.8px;
-  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
 }
 
 .sh-heading p,
 .sh-muted {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .sh-demo {
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: #674515;
+  background: #fff1d9;
   padding: 7px 12px;
-  border-radius: 20px;
+  border-radius: 99px;
   font-weight: 600;
 }
 
 .sh-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 160px), 1fr)
+  );
+  gap: 16px;
 }
 
 .sh-stat-card,
 .sh-panel,
 .sh-service {
   background: white;
-  border: 1px solid #e0e6ed;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 3px 12px #14233706;
+  box-shadow: 0 3px 12px #123a370a;
 }
 
 .sh-stat-card {
-  padding: 20px 16px;
+  padding: 22px 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sh-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px #123a3712;
 }
 
 .sh-stat-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
+  background: #e7f0ee;
   border-radius: 10px;
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
   font-size: 22px;
 }
 
 .sh-stat-card p {
   font-size: 13px;
-  color: #64748b;
-  margin: 14px 0 7px;
+  color: var(--muted);
+  margin: 14px 0 8px;
 }
 
 .sh-stat-card h2 {
-  color: #142337;
-  font-size: 26px;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 720;
   line-height: 1.2;
-  margin: 0;
 }
 
 .sh-panel {
   margin-top: 24px;
-  padding: 22px;
+  padding: clamp(16px, 2vw, 26px);
 }
 
 .sh-panel h2 {
-  color: #142337;
-  font-size: 19px;
-  margin: 0 0 20px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.sh-panel > p {
+  margin: 12px 0;
 }
 
 .sh-chart {
@@ -166,6 +209,7 @@
   align-items: flex-end;
   min-height: 220px;
   gap: 8px;
+  padding-top: 15px;
 }
 
 .sh-chart-column {
@@ -175,20 +219,26 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 8px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
 }
 
+.sh-chart-column strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
 .sh-chart-bar {
-  width: 70%;
-  max-width: 48px;
-  background: #3478e5;
+  width: 72%;
+  max-width: 50px;
+  background: var(--teal);
   border-radius: 6px 6px 0 0;
   transition: background 0.2s;
 }
 
 .sh-chart-bar:hover {
-  background: #1e40af;
+  background: #c88b3a;
 }
 
 .sh-section-heading,
@@ -207,13 +257,14 @@
 
 .sh-main a {
   text-decoration: none;
-  color: #2563eb;
-  font-weight: 500;
+  color: var(--teal);
+  font-weight: 650;
   font-size: 14px;
 }
 
 .sh-main a:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .sh-table-wrapper {
@@ -226,51 +277,53 @@
   width: 100%;
   min-width: 570px;
   font-size: 13px;
+  color: var(--ink);
 }
 
 .sh-table th {
-  background: #f5f7fa;
-  color: #64748b;
-  font-weight: 600;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 650;
 }
 
 .sh-table th,
 .sh-table td {
   text-align: left;
-  padding: 15px 11px;
-  border-bottom: 1px solid #edf0f4;
+  padding: 15px 12px;
+  border-bottom: 1px solid #e7edeb;
 }
 
 .sh-table tbody tr:hover {
-  background: #f8fafc;
+  background: #f3f8f6;
 }
 
 .sh-badge {
   display: inline-block;
-  border-radius: 20px;
-  padding: 5px 10px;
+  border-radius: 99px;
+  padding: 5px 11px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .sh-active {
-  background: #dcfce7;
-  color: #166534;
+  background: #e7f7ee;
+  color: #11524b;
 }
 
 .sh-inactive {
-  background: #f1f5f9;
-  color: #475569;
+  background: #eef2f1;
+  color: var(--muted);
 }
 
 .sh-toolbar input,
 .sh-toolbar select {
   padding: 11px 14px;
   background: white;
-  color: #172337;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  color: var(--ink);
+  border: 1px solid #aababc;
+  border-radius: 9px;
+  font: inherit;
   font-size: 14px;
   max-width: 100%;
 }
@@ -282,63 +335,70 @@
 
 .sh-button {
   padding: 11px 18px;
-  background: #2563eb;
-  border: 0;
+  background: var(--teal);
+  border: 1px solid var(--teal);
   color: white;
-  border-radius: 8px;
+  border-radius: 9px;
+  font: inherit;
   font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .sh-button:hover {
-  background: #1d4ed8;
+  background: #064e49;
 }
 
 .sh-admin :focus-visible {
-  outline: 3px solid #38bdf8;
-  outline-offset: 3px;
+  outline: 3px solid #259889;
+  outline-offset: 2px;
 }
 
 .sh-service-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 200px), 1fr)
+  );
+  gap: 16px;
+  margin-top: 18px;
 }
 
 .sh-service {
-  padding: 20px;
+  padding: 22px;
 }
 
 .sh-service h3 {
-  color: #142337;
-  margin: 0;
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .sh-service p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted);
+  margin: 10px 0 15px;
 }
 
-@media (max-width: 1050px) {
-  .sh-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .sh-admin {
     flex-direction: column;
   }
 
   .sh-sidebar {
     width: 100%;
+    padding: 20px;
   }
 
   .sh-navigation {
     flex-direction: row;
     flex-wrap: wrap;
-    margin-top: 20px;
+    margin-top: 22px;
+  }
+
+  .sh-navigation a {
+    padding: 10px 13px;
   }
 
   .sh-main {
@@ -355,4 +415,30 @@
   .sh-service-grid {
     grid-template-columns: 1fr;
   }
+
+  .sh-chart {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-admin * {
+    transition: none;
+  }
+
+  .sh-stat-card:hover {
+    transform: none;
+  }
+}
+
+#root:has(.sh-admin) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+body:has(.sh-admin) {
+  background: #f3f6f5;
 }
