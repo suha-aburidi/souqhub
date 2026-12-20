@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Routes,
   Route,
@@ -7,18 +7,122 @@ import {
   useParams,
 } from "react-router-dom";
 
+import { useAuth } from "../../auth/session";
 import StatCard from "../../components/admin/StatCard";
-import { getAdminDashboard } from "../../services/adminApi";
+
+import {
+  getAdminDashboard,
+  getAdminMerchants,
+  getAdminMerchant,
+  updateAdminMerchantStatus,
+  getAdminOrdersSummary,
+  getAdminSystemHealth,
+} from "../../services/adminApi";
+
 import "./AdminPage.css";
 
+function useAdminResource(loader) {
+  const { accessToken } = useAuth();
+  const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    loader(accessToken, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setResult({
+            loader,
+            accessToken,
+            revision,
+            data,
+          });
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setResult({
+            loader,
+            accessToken,
+            revision,
+            error: error.message,
+          });
+        }
+      });
+
+    return () => controller.abort();
+  }, [loader, accessToken, revision]);
+
+  const current =
+    result?.loader === loader &&
+    result?.accessToken === accessToken &&
+    result?.revision === revision
+      ? result
+      : null;
+
+  return {
+    data: current?.data,
+    error: current?.error,
+    loading: !current,
+    reload: () => setRevision((value) => value + 1),
+  };
+}
+
+function PageHeading({ title, description }) {
+  return (
+    <div className="sh-heading">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function ResourceState({ resource }) {
+  if (resource.loading) {
+    return (
+      <section className="sh-panel" aria-live="polite">
+        Loading data...
+      </section>
+    );
+  }
+
+  if (resource.error) {
+    return (
+      <section className="sh-panel" role="alert">
+        <p className="sh-error">{resource.error}</p>
+
+        <button
+          className="sh-button"
+          onClick={resource.reload}
+        >
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  return null;
+}
+
 function StatusBadge({ status }) {
+  const active =
+    status === "active" || status === "Healthy";
+
+  const label =
+    status === "active"
+      ? "Active"
+      : status === "disabled"
+        ? "Disabled"
+        : status;
+
   return (
     <span
       className={`sh-badge ${
-        status === "Active" ? "sh-active" : "sh-inactive"
+        active ? "sh-active" : "sh-inactive"
       }`}
     >
-      {status}
+      {label}
     </span>
   );
 }
@@ -26,22 +130,27 @@ function StatusBadge({ status }) {
 function OrdersChart({ orders }) {
   const maximum = Math.max(
     1,
-    ...orders.map((item) => item.orders)
+    ...orders.map((item) => Number(item.orders))
   );
 
   return (
     <section className="sh-panel">
-      <h2>Weekly Orders</h2>
+      <h2>Orders — Last 7 Days</h2>
 
       <div className="sh-chart">
         {orders.map((item) => (
-          <div className="sh-chart-column" key={item.day}>
+          <div
+            className="sh-chart-column"
+            key={item.date || item.day}
+          >
             <strong>{item.orders}</strong>
 
             <div
               className="sh-chart-bar"
               style={{
-                height: `${(item.orders / maximum) * 160}px`,
+                height: `${
+                  (Number(item.orders) / maximum) * 160
+                }px`,
               }}
             />
 
@@ -53,346 +162,479 @@ function OrdersChart({ orders }) {
   );
 }
 
-function MerchantTable({ merchants }) {
-  return (
-    <div className="sh-table-wrapper">
-      <table className="sh-table">
-        <thead>
-          <tr>
-            <th>Merchant</th>
-            <th>Category</th>
-            <th>Products</th>
-            <th>Orders</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {merchants.map((merchant) => (
-            <tr key={merchant.id}>
-              <td>{merchant.name}</td>
-              <td>{merchant.category}</td>
-              <td>{merchant.products}</td>
-              <td>{merchant.orders}</td>
-
-              <td>
-                <StatusBadge status={merchant.status} />
-              </td>
-
-              <td>
-                <Link to={`/admin/merchants/${merchant.id}`}>
-                  View details
-                </Link>
-              </td>
-            </tr>
-          ))}
-
-          {merchants.length === 0 && (
-            <tr>
-              <td colSpan={6}>No merchants found.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Dashboard({ data }) {
-  const totalProducts = data.merchants.reduce(
-    (total, merchant) => total + merchant.products,
-    0
-  );
-
-  const totalOrders = data.merchants.reduce(
-    (total, merchant) => total + merchant.orders,
-    0
-  );
+function Dashboard() {
+  const resource = useAdminResource(getAdminDashboard);
 
   return (
     <>
-      <div className="sh-heading">
-        <h1>Platform Overview</h1>
-        <p>Monitor marketplace activity and performance.</p>
-      </div>
+      <PageHeading
+        title="Platform Overview"
+        description="Monitor marketplace activity and performance."
+      />
 
-      <div className="sh-stats">
-        <StatCard
-          title="Total Merchants"
-          value={data.merchants.length}
-          icon="🏪"
-        />
+      <ResourceState resource={resource} />
 
-        <StatCard
-          title="Total Products"
-          value={totalProducts}
-          icon="📦"
-        />
+      {resource.data && (
+        <>
+          <div className="sh-stats">
+            <StatCard
+              title="Merchant Accounts"
+              value={Number(resource.data.statistics.merchants)}
+              icon="🏪"
+            />
 
-        <StatCard
-          title="Total Orders"
-          value={totalOrders}
-          icon="🛒"
-        />
+            <StatCard
+              title="Total Products"
+              value={Number(resource.data.statistics.products)}
+              icon="📦"
+            />
 
-        <StatCard
-          title="Total Customers"
-          value={data.customers}
-          icon="👥"
-        />
-      </div>
+            <StatCard
+              title="Total Orders"
+              value={Number(resource.data.statistics.orders)}
+              icon="🛒"
+            />
 
-      <OrdersChart orders={data.weeklyOrders} />
+            <StatCard
+              title="Customer Records"
+              value={Number(resource.data.statistics.customers)}
+              icon="👥"
+            />
+          </div>
+
+          <OrdersChart orders={resource.data.weeklyOrders} />
+        </>
+      )}
 
       <section className="sh-panel">
-        <div className="sh-section-heading">
-          <h2>Merchants</h2>
-          <Link to="/admin/merchants">View all</Link>
-        </div>
+        <h2>Quick Access</h2>
 
-        <MerchantTable merchants={data.merchants.slice(0, 3)} />
+        <div className="sh-toolbar">
+          <Link to="/admin/merchants">
+            Manage merchant accounts
+          </Link>
+
+          <Link to="/admin/monitoring">
+            Check system health
+          </Link>
+
+          <Link to="/admin/statistics">
+            View order statistics
+          </Link>
+        </div>
       </section>
     </>
   );
 }
 
-function Merchants({ merchants }) {
+function Merchants() {
+  const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All");
+  const [status, setStatus] = useState("all");
 
-  const filtered = merchants.filter((merchant) => {
+  const limit = 50;
+
+  const loader = useCallback(
+    (token, signal) =>
+      getAdminMerchants(token, signal, {
+        limit,
+        offset: page * limit,
+      }),
+    [page]
+  );
+
+  const resource = useAdminResource(loader);
+
+  const records = resource.data?.merchants || [];
+
+  const filtered = records.filter((merchant) => {
     const query = search.trim().toLowerCase();
 
-    const matchesSearch =
-      merchant.name.toLowerCase().includes(query) ||
-      merchant.category.toLowerCase().includes(query);
-
-    const matchesStatus =
-      status === "All" || merchant.status === status;
-
-    return matchesSearch && matchesStatus;
+    return (
+      (
+        merchant.name.toLowerCase().includes(query) ||
+        merchant.email.toLowerCase().includes(query)
+      ) &&
+      (status === "all" || merchant.status === status)
+    );
   });
 
   return (
     <>
-      <div className="sh-heading">
-        <h1>Merchant Management</h1>
-        <p>Browse and manage marketplace merchants.</p>
-      </div>
+      <PageHeading
+        title="Merchant Management"
+        description="Manage authorized merchant accounts."
+      />
 
-      <section className="sh-panel">
-        <div className="sh-toolbar">
-          <input
-            aria-label="Search merchants"
-            placeholder="Search merchants..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+      <ResourceState resource={resource} />
 
-          <select
-            aria-label="Filter merchants by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="All">All statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
+      {resource.data && (
+        <section className="sh-panel">
+          <div className="sh-toolbar">
+            <input
+              aria-label="Search current page"
+              placeholder="Search this page by name or email..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
 
-        <p>{filtered.length} merchants found</p>
+            <select
+              aria-label="Filter current page by status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="all">All statuses</option>
+              <option value="active">Active</option>
+              <option value="disabled">Disabled</option>
+            </select>
+          </div>
 
-        <MerchantTable merchants={filtered} />
-      </section>
+          <p className="sh-muted">
+            {filtered.length} displayed —{" "}
+            {resource.data.total} total merchant accounts
+          </p>
+
+          <div className="sh-table-wrapper">
+            <table className="sh-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Stores</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filtered.map((merchant) => (
+                  <tr key={merchant.id}>
+                    <td>{merchant.name}</td>
+                    <td>{merchant.email}</td>
+                    <td>{merchant.stores}</td>
+
+                    <td>
+                      <StatusBadge status={merchant.status} />
+                    </td>
+
+                    <td>
+                      <Link
+                        to={`/admin/merchants/${merchant.id}`}
+                      >
+                        View details
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+
+                {!filtered.length && (
+                  <tr>
+                    <td colSpan={5}>
+                      No merchant accounts found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="sh-pagination">
+            <button
+              className="sh-button"
+              disabled={page === 0}
+              onClick={() => setPage((value) => value - 1)}
+            >
+              Previous
+            </button>
+
+            <span>Page {page + 1}</span>
+
+            <button
+              className="sh-button"
+              disabled={
+                (page + 1) * limit >= resource.data.total
+              }
+              onClick={() => setPage((value) => value + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
-function MerchantDetails({ merchants, onToggle }) {
+function MerchantDetails() {
   const { id } = useParams();
+  const { accessToken } = useAuth();
 
-  const merchant = merchants.find(
-    (item) => String(item.id) === id
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [actionError, setActionError] = useState("");
+
+  const loader = useCallback(
+    (token, signal) =>
+      getAdminMerchant(token, id, signal),
+    [id]
   );
 
-  if (!merchant) {
-    return (
-      <section className="sh-panel">
-        <h2>Merchant not found</h2>
-        <Link to="/admin/merchants">Back to merchants</Link>
-      </section>
-    );
+  const resource = useAdminResource(loader);
+  const merchant = resource.data?.merchant;
+
+  async function changeStatus() {
+    const nextStatus =
+      merchant.status === "active"
+        ? "disabled"
+        : "active";
+
+    if (!window.confirm(`Set account status to ${nextStatus}?`)) {
+      return;
+    }
+
+    setSaving(true);
+    setActionError("");
+    setMessage("");
+
+    try {
+      await updateAdminMerchantStatus(
+        accessToken,
+        id,
+        nextStatus
+      );
+
+      setMessage("Merchant account status updated.");
+      resource.reload();
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <>
-      <Link to="/admin/merchants">← Back to merchants</Link>
+      <Link to="/admin/merchants">
+        ← Back to merchants
+      </Link>
 
-      <div className="sh-heading">
-        <h1>{merchant.name}</h1>
-        <p>Merchant Details</p>
-      </div>
+      <PageHeading
+        title={
+          merchant
+            ? `${merchant.firstName} ${merchant.lastName}`
+            : "Merchant Details"
+        }
+        description="Manage merchant account information."
+      />
 
-      <div className="sh-stats">
-        <StatCard
-          title="Products"
-          value={merchant.products}
-          icon="📦"
-        />
+      <ResourceState resource={resource} />
 
-        <StatCard
-          title="Orders"
-          value={merchant.orders}
-          icon="🛒"
-        />
-      </div>
-
-      <section className="sh-panel">
-        <h2>Merchant Information</h2>
-
-        <p>Merchant ID: {merchant.id}</p>
-        <p>Category: {merchant.category}</p>
-
-        <p>
-          Status: <StatusBadge status={merchant.status} />
+      {message && (
+        <p className="sh-success" role="status">
+          {message}
         </p>
+      )}
 
-        <button
-          className="sh-button"
-          onClick={() => {
-            if (window.confirm("Change demo merchant status?")) {
-              onToggle(merchant.id);
-            }
-          }}
-        >
-          {merchant.status === "Active"
-            ? "Deactivate Merchant"
-            : "Activate Merchant"}
-        </button>
-
-        <p className="sh-muted">
-          Demo only. Changes are not saved to MySQL.
+      {actionError && (
+        <p className="sh-error" role="alert">
+          {actionError}
         </p>
-      </section>
-    </>
-  );
-}
+      )}
 
-function Statistics({ data }) {
-  const weeklyTotal = data.weeklyOrders.reduce(
-    (total, item) => total + item.orders,
-    0
-  );
+      {merchant && (
+        <>
+          <div className="sh-stats">
+            <StatCard
+              title="Authorized Stores"
+              value={merchant.stores.length}
+              icon="🏪"
+            />
+          </div>
 
-  const activeMerchants = data.merchants.filter(
-    (merchant) => merchant.status === "Active"
-  ).length;
+          <section className="sh-panel">
+            <h2>Account Information</h2>
 
-  return (
-    <>
-      <div className="sh-heading">
-        <h1>Platform Statistics</h1>
-        <p>Marketplace activity and merchant statistics.</p>
-      </div>
+            <p>Merchant ID: {merchant.id}</p>
+            <p>Email: {merchant.email}</p>
 
-      <div className="sh-stats">
-        <StatCard
-          title="Weekly Orders"
-          value={weeklyTotal}
-          icon="📊"
-        />
+            <p>
+              Status:{" "}
+              <StatusBadge status={merchant.status} />
+            </p>
 
-        <StatCard
-          title="Active Merchants"
-          value={activeMerchants}
-          icon="🏪"
-        />
-
-        <StatCard
-          title="Inactive Merchants"
-          value={data.merchants.length - activeMerchants}
-          icon="👤"
-        />
-      </div>
-
-      <OrdersChart orders={data.weeklyOrders} />
-    </>
-  );
-}
-
-function Monitoring({ services }) {
-  return (
-    <>
-      <div className="sh-heading">
-        <h1>System Monitoring</h1>
-        <p>Monitor platform infrastructure and service health.</p>
-      </div>
-
-      <section className="sh-panel">
-        <h2>Service Health</h2>
-
-        <p className="sh-muted">
-          Live health checks have not been configured yet.
-        </p>
-
-        <div className="sh-service-grid">
-          {services.map((service) => (
-            <article
-              className="sh-service"
-              key={service.name}
+            <button
+              className="sh-button"
+              disabled={saving}
+              onClick={changeStatus}
             >
-              <h3>{service.name}</h3>
-              <p>{service.type}</p>
+              {saving
+                ? "Saving..."
+                : merchant.status === "active"
+                  ? "Disable Account"
+                  : "Activate Account"}
+            </button>
+          </section>
 
-              <span className="sh-badge sh-inactive">
-                Not monitored
-              </span>
-            </article>
-          ))}
-        </div>
-      </section>
+          <section className="sh-panel">
+            <h2>Store Access</h2>
+
+            <div className="sh-table-wrapper">
+              <table className="sh-table">
+                <thead>
+                  <tr>
+                    <th>Tenant ID</th>
+                    <th>Store ID</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {merchant.stores.map((store) => (
+                    <tr key={store.storeId}>
+                      <td>{store.tenantId}</td>
+                      <td>{store.storeId}</td>
+                    </tr>
+                  ))}
+
+                  {!merchant.stores.length && (
+                    <tr>
+                      <td colSpan={2}>
+                        No store access assigned.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </>
+  );
+}
+
+function Statistics() {
+  const resource = useAdminResource(getAdminOrdersSummary);
+
+  return (
+    <>
+      <PageHeading
+        title="Platform Statistics"
+        description="Order totals grouped by status and currency."
+      />
+
+      <ResourceState resource={resource} />
+
+      {resource.data && (
+        <section className="sh-panel">
+          <h2>Order Summary</h2>
+
+          <div className="sh-table-wrapper">
+            <table className="sh-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Currency</th>
+                  <th>Orders</th>
+                  <th>Order Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {resource.data.orders.map((row) => (
+                  <tr key={`${row.status}-${row.currency}`}>
+                    <td>{row.status}</td>
+                    <td>{row.currency}</td>
+                    <td>{row.orderCount}</td>
+                    <td>
+                      {row.totalAmount} {row.currency}
+                    </td>
+                  </tr>
+                ))}
+
+                {!resource.data.orders.length && (
+                  <tr>
+                    <td colSpan={4}>No orders found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Monitoring() {
+  const resource = useAdminResource(getAdminSystemHealth);
+
+  const services = resource.data?.services || [];
+
+  return (
+    <>
+      <PageHeading
+        title="System Monitoring"
+        description="Live platform infrastructure health."
+      />
+
+      <ResourceState resource={resource} />
+
+      {resource.data && (
+        <section className="sh-panel">
+          <div className="sh-section-heading">
+            <h2>Service Health</h2>
+
+            <button
+              className="sh-button"
+              onClick={resource.reload}
+            >
+              Refresh
+            </button>
+          </div>
+
+          <p className="sh-muted">
+            Last checked:{" "}
+            {new Date(
+              resource.data.checkedAt
+            ).toLocaleString()}
+          </p>
+
+          <div className="sh-service-grid">
+            {services.map((service) => (
+              <article
+                className="sh-service"
+                key={service.name}
+              >
+                <h3>{service.name}</h3>
+                <p>{service.type}</p>
+
+                <StatusBadge status={service.status} />
+
+                {service.version && (
+                  <p>Version: {service.version}</p>
+                )}
+
+                {service.responseTimeMs !== undefined && (
+                  <p>
+                    Response time: {service.responseTimeMs} ms
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="sh-panel">
         <h2>Kibana Monitoring</h2>
-        <p>
-          Request logs, error rates and response times
-          will be available after monitoring integration.
-        </p>
+        <p>Log monitoring integration is pending.</p>
       </section>
     </>
   );
 }
 
 export default function AdminPage() {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getAdminDashboard()
-      .then(setData)
-      .catch(() => setError("Unable to load dashboard."));
-  }, []);
-
-  function toggleMerchant(id) {
-    setData((previous) => ({
-      ...previous,
-      merchants: previous.merchants.map((merchant) =>
-        merchant.id === id
-          ? {
-              ...merchant,
-              status:
-                merchant.status === "Active"
-                  ? "Inactive"
-                  : "Active",
-            }
-          : merchant
-      ),
-    }));
-  }
-
-  if (error) return <p role="alert">{error}</p>;
-  if (!data) return <p>Loading administration...</p>;
+  const { user } = useAuth();
 
   return (
     <div className="sh-admin">
@@ -422,35 +664,33 @@ export default function AdminPage() {
       <main className="sh-main">
         <header className="sh-topbar">
           <span>Administration Workspace</span>
-          <span className="sh-demo">Demo Data</span>
+
+          <span className="sh-demo">
+            Admin — {user?.firstName}
+          </span>
         </header>
 
         <Routes>
-          <Route index element={<Dashboard data={data} />} />
+          <Route index element={<Dashboard />} />
 
           <Route
             path="merchants"
-            element={<Merchants merchants={data.merchants} />}
+            element={<Merchants />}
           />
 
           <Route
             path="merchants/:id"
-            element={
-              <MerchantDetails
-                merchants={data.merchants}
-                onToggle={toggleMerchant}
-              />
-            }
+            element={<MerchantDetails />}
           />
 
           <Route
             path="statistics"
-            element={<Statistics data={data} />}
+            element={<Statistics />}
           />
 
           <Route
             path="monitoring"
-            element={<Monitoring services={data.services} />}
+            element={<Monitoring />}
           />
 
           <Route

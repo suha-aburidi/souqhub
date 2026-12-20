@@ -1,15 +1,21 @@
-
 const express = require("express");
 const cors = require("cors");
+const requestLogger = require("./middleware/requestLogger");
 
 const app = express();
+app.use(requestLogger);
 
 app.use(cors());
+
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/products', require('./routes/catalog.routes'));
 app.use('/api/search', require('./routes/search.routes'));
 app.use('/api/cart', require('./routes/cart.routes'));
+
+// Admin APIs
+app.use('/api/admin', require('./routes/admin.routes'));
+
 app.use(express.json());
 
 app.get("/", (req, res) => {

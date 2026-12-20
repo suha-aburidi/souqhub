@@ -1,68 +1,112 @@
-const demoData = {
-  customers: 2450,
+const base = (
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:5000/api"
+).replace(/\/$/, "");
 
-  merchants: [
-    {
-      id: 1,
-      name: "TechZone",
-      category: "Electronics",
-      products: 420,
-      orders: 850,
-      status: "Active",
-    },
-    {
-      id: 2,
-      name: "Urban Style",
-      category: "Fashion",
-      products: 310,
-      orders: 620,
-      status: "Active",
-    },
-    {
-      id: 3,
-      name: "Home Essentials",
-      category: "Home",
-      products: 254,
-      orders: 480,
-      status: "Active",
-    },
-    {
-      id: 4,
-      name: "Book Corner",
-      category: "Books",
-      products: 180,
-      orders: 290,
-      status: "Inactive",
-    },
-    {
-      id: 5,
-      name: "Sport Hub",
-      category: "Sports",
-      products: 120,
-      orders: 340,
-      status: "Active",
-    },
-  ],
-
-  weeklyOrders: [
-    { day: "Mon", orders: 120 },
-    { day: "Tue", orders: 180 },
-    { day: "Wed", orders: 145 },
-    { day: "Thu", orders: 240 },
-    { day: "Fri", orders: 195 },
-    { day: "Sat", orders: 290 },
-    { day: "Sun", orders: 260 },
-  ],
-
-  services: [
-    { name: "Express API", type: "Backend" },
-    { name: "MySQL", type: "Database" },
-    { name: "Redis", type: "Cache" },
-    { name: "Elasticsearch", type: "Search Engine" },
-    { name: "Kibana", type: "Monitoring" },
-  ],
+const messages = {
+  UNAUTHORIZED: "Your session expired. Sign in again.",
+  FORBIDDEN: "Administrator access is required.",
+  ACCOUNT_DISABLED: "This account is disabled.",
+  DATABASE_SCHEMA_NOT_READY:
+    "The original course database schema has not been loaded.",
+  MERCHANT_NOT_FOUND: "Merchant account not found.",
+  INVALID_STATUS: "Invalid merchant status.",
+  NETWORK: "Could not connect to the SouqHub backend.",
+  INTERNAL_ERROR: "The server could not complete the request.",
 };
 
-export async function getAdminDashboard() {
-  return structuredClone(demoData);
+async function requestAdmin(
+  path,
+  { token, method = "GET", body, signal } = {}
+) {
+  if (!token) {
+    throw new Error(messages.UNAUTHORIZED);
+  }
+
+  let response;
+
+  const timeout = AbortSignal.timeout(15000);
+
+  try {
+    response = await fetch(base + "/admin" + path, {
+      method,
+      headers: {
+        Authorization: "Bearer " + token,
+        ...(body !== undefined && {
+          "Content-Type": "application/json",
+        }),
+      },
+      body:
+        body === undefined
+          ? undefined
+          : JSON.stringify(body),
+      signal: signal
+        ? AbortSignal.any([signal, timeout])
+        : timeout,
+      cache: "no-store",
+      redirect: "error",
+    });
+  } catch {
+    throw new Error(messages.NETWORK);
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || !data) {
+    const code = data?.error?.code || "INTERNAL_ERROR";
+
+    const error = new Error(
+      messages[code] || messages.INTERNAL_ERROR
+    );
+
+    error.code = code;
+    error.status = response.status;
+
+    throw error;
+  }
+
+  return data;
+}
+
+export function getAdminDashboard(token, signal) {
+  return requestAdmin("/dashboard", { token, signal });
+}
+
+export function getAdminMerchants(
+  token,
+  signal,
+  { limit = 50, offset = 0 } = {}
+) {
+  const query = new URLSearchParams({ limit, offset });
+
+  return requestAdmin("/merchants?" + query, {
+    token,
+    signal,
+  });
+}
+
+export function getAdminMerchant(token, id, signal) {
+  return requestAdmin(
+    "/merchants/" + encodeURIComponent(id),
+    { token, signal }
+  );
+}
+
+export function updateAdminMerchantStatus(token, id, status) {
+  return requestAdmin(
+    "/merchants/" + encodeURIComponent(id) + "/status",
+    {
+      token,
+      method: "PATCH",
+      body: { status },
+    }
+  );
+}
+
+export function getAdminOrdersSummary(token, signal) {
+  return requestAdmin("/orders/summary", { token, signal });
+}
+
+export function getAdminSystemHealth(token, signal) {
+  return requestAdmin("/system/health", { token, signal });
 }

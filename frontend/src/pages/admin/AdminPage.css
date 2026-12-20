@@ -442,3 +442,35 @@
 body:has(.sh-admin) {
   background: #f3f6f5;
 }
+
+.sh-error {
+  background: #fff0ef;
+  color: #99282c;
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin-bottom: 16px;
+}
+
+.sh-success {
+  background: #e7f7ee;
+  color: #11524b;
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin-bottom: 16px;
+}
+
+.sh-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sh-button:disabled {
+  background: #e6ebeb;
+  border-color: #e6ebeb;
+  color: #56666a;
+  cursor: not-allowed;
+}
