@@ -1,0 +1,9 @@
+child_tbl,child_col,parent_tbl,parent_col
+customers,store_id,stores,id
+order_items,order_id,orders,id
+order_items,product_id,products,id
+orders,customer_id,customers,id
+orders,store_id,stores,id
+payments,order_id,orders,id
+products,store_id,stores,id
+stores,tenant_id,tenants,id

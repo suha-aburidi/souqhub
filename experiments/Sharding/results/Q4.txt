@@ -1,0 +1,22 @@
+SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND id=7 GROUP BY currency ORDER BY currency;
+Baseline [['ILS', '1', '162.29']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND id=7 GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ref	PRIMARY,idx_store	PRIMARY	8	const	1	5.00	Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND id=7 GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=0.0559..0.056 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=0.0439..0.0443 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=0.0427..0.0427 rows=1 loops=1)
+            -> Filter: ((orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0204..0.0247 rows=1 loops=1)
+                -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0178..0.0219 rows=1 loops=1)
+
+S1 [['ILS', '1', '162.29']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND id=7 GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ref	PRIMARY,idx_store	PRIMARY	8	const	1	5.00	Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND id=7 GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=0.0392..0.0392 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=0.0296..0.0299 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=0.0288..0.0288 rows=1 loops=1)
+            -> Filter: ((orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0134..0.0162 rows=1 loops=1)
+                -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0119..0.0146 rows=1 loops=1)
+
+Verified [['ILS', '1', '162.29']]

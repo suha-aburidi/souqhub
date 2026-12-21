@@ -1,0 +1,22 @@
+SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND created_at>='2026-08-01' AND created_at<'2026-09-01' GROUP BY currency ORDER BY currency;
+Baseline [['ILS', '7762', '1246026.32']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND created_at>='2026-08-01' AND created_at<'2026-09-01' GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ref	idx_store	idx_store	4	const	308522	1.11	Using index condition; Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND created_at>='2026-08-01' AND created_at<'2026-09-01' GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=33.7..33.7 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=33.6..33.6 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=33.6..33.6 rows=1 loops=1)
+            -> Filter: (orders_plain.tenant_id = 1)  (cost=3829 rows=3427) (actual time=20.4..30.8 rows=7762 loops=1)
+                -> Index lookup on orders_plain using idx_store (store_id=1), with index condition: ((orders_plain.created_at >= TIMESTAMP'2026-08-01 00:00:00') and (orders_plain.created_at < TIMESTAMP'2026-09-01 00:00:00'))  (cost=3829 rows=308522) (actual time=20.4..30.3 rows=7762 loops=1)
+
+S1 [['ILS', '7762', '1246026.32']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND created_at>='2026-08-01' AND created_at<'2026-09-01' GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ref	idx_store	idx_store	4	const	308522	1.11	Using index condition; Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND created_at>='2026-08-01' AND created_at<'2026-09-01' GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=32.2..32.2 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=32.2..32.2 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=32.2..32.2 rows=1 loops=1)
+            -> Filter: (orders_plain.tenant_id = 1)  (cost=2291 rows=3427) (actual time=20.1..29.1 rows=7762 loops=1)
+                -> Index lookup on orders_plain using idx_store (store_id=1), with index condition: ((orders_plain.created_at >= TIMESTAMP'2026-08-01 00:00:00') and (orders_plain.created_at < TIMESTAMP'2026-09-01 00:00:00'))  (cost=2291 rows=308522) (actual time=20.1..28.7 rows=7762 loops=1)
+
+Verified [['ILS', '7762', '1246026.32']]

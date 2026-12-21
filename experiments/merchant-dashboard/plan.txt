@@ -1,0 +1,6 @@
+-> Sort: daily.d  (cost=21410..21410 rows=320) (actual time=1187..1187 rows=742 loops=1)
+    -> Table scan on daily  (cost=21105..21111 rows=320) (actual time=1185..1186 rows=742 loops=1)
+        -> Materialize  (cost=21105..21105 rows=320) (actual time=1185..1185 rows=742 loops=1)
+            -> Group aggregate: count(0), sum(if((shopdb.o.`status` in ('paid','fulfilled','shipped','delivered')),shopdb.o.total,0))  (cost=21073 rows=320) (actual time=0.799..1179 rows=742 loops=1)
+                -> Filter: (shopdb.o.currency = 'ILS')  (cost=10811 rows=102615) (actual time=0.539..802 rows=144061 loops=1)
+                    -> Covering index lookup on o using ix_merchant_day (tenant_id=1, store_id=1, currency='ILS')  (cost=10811 rows=102615) (actual time=0.53..695 rows=144061 loops=1)

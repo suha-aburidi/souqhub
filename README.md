@@ -231,3 +231,7 @@ Run these commands from the `frontend/` directory.
 - Use database transactions for checkout and inventory deductions.
 - Protect against duplicate checkout submissions and overselling.
 - Keep credentials, environment files, keys, and database dumps out of version control.
+
+## Merchant workspace
+
+See the [merchant setup, API and experiment evidence](docs/MERCHANT.md).

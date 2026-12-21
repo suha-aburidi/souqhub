@@ -1,0 +1,29 @@
+SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+Baseline [['AED', '72901', '9497818.73'], ['EGP', '80186', '10992634.41'], ['EUR', '179463', '22516156.53'], ['GBP', '26474', '3297464.87'], ['ILS', '409129', '56504397.34'], ['INR', '11641', '1153595.13'], ['JOD', '170049', '21475650.77'], ['SAR', '91431', '11008816.26'], ['TRY', '94699', '11901513.78'], ['USD', '64027', '8146914.31']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ALL	NULL	NULL	NULL	NULL	1196365	100.00	Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=816..816 rows=10 loops=1)
+    -> Table scan on <temporary>  (actual time=816..816 rows=10 loops=1)
+        -> Aggregate using temporary table  (actual time=816..816 rows=10 loops=1)
+            -> Table scan on orders_plain  (cost=120798 rows=1.2e+6) (actual time=0.21..333 rows=1.2e+6 loops=1)
+
+S0 [['AED', '57120', '7386310.07'], ['EGP', '59863', '7810358.33'], ['EUR', '79394', '10273553.94'], ['GBP', '17595', '2277823.53'], ['ILS', '81777', '10230171.65'], ['JOD', '79895', '9501584.26'], ['SAR', '67860', '8268546.27'], ['TRY', '58720', '7397674.25'], ['USD', '41198', '5147700.02']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ALL	NULL	NULL	NULL	NULL	541864	100.00	Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=416..416 rows=9 loops=1)
+    -> Table scan on <temporary>  (actual time=416..416 rows=9 loops=1)
+        -> Aggregate using temporary table  (actual time=416..416 rows=9 loops=1)
+            -> Table scan on orders_plain  (cost=54724 rows=541864) (actual time=0.25..174 rows=543422 loops=1)
+
+S1 [['AED', '15781', '2111508.66'], ['EGP', '20323', '3182276.08'], ['EUR', '100069', '12242602.59'], ['GBP', '8879', '1019641.34'], ['ILS', '327352', '46274225.69'], ['INR', '11641', '1153595.13'], ['JOD', '90154', '11974066.51'], ['SAR', '23571', '2740269.99'], ['TRY', '35979', '4503839.53'], ['USD', '22829', '2999214.29']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ALL	NULL	NULL	NULL	NULL	654658	100.00	Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=533..533 rows=10 loops=1)
+    -> Table scan on <temporary>  (actual time=533..533 rows=10 loops=1)
+        -> Aggregate using temporary table  (actual time=533..533 rows=10 loops=1)
+            -> Table scan on orders_plain  (cost=66115 rows=654658) (actual time=0.183..214 rows=656578 loops=1)
+
+Verified [['AED', '72901', '9497818.73'], ['EGP', '80186', '10992634.41'], ['EUR', '179463', '22516156.53'], ['GBP', '26474', '3297464.87'], ['ILS', '409129', '56504397.34'], ['INR', '11641', '1153595.13'], ['JOD', '170049', '21475650.77'], ['SAR', '91431', '11008816.26'], ['TRY', '94699', '11901513.78'], ['USD', '64027', '8146914.31']]
