@@ -1,0 +1,94 @@
+SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+1	162.29
+EXPLAIN SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+id / select_type / table / partitions / type / possible_keys / key / key_len / ref / rows / filtered / Extra
+1	SIMPLE	orders_plain	NULL	ref	PRIMARY,idx_store	PRIMARY	8	const	1	5.00	Using where
+SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+1	162.29
+EXPLAIN SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+id / select_type / table / partitions / type / possible_keys / key / key_len / ref / rows / filtered / Extra
+1	SIMPLE	orders_monthly	p_before,p202409,p202410,p202411,p202412,p202501,p202502,p202503,p202504,p202505,p202506,p202507,p202508,p202509,p202510,p202511,p202512,p202601,p202602,p202603,p202604,p202605,p202606,p202607,p202608,p202609,p_future	ref	PRIMARY,idx_store	PRIMARY	8	const	1	5.00	Using where
+
+Round 0 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0425..0.0426 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0286..0.0342 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0246..0.0301 rows=1 loops=1)
+
+Round 0 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.137..0.137 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0379..0.128 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0325..0.122 rows=1 loops=1)
+
+Round 1 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.187..0.187 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0369..0.177 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0321..0.172 rows=1 loops=1)
+
+Round 1 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0393..0.0394 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.027..0.0321 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0224..0.0273 rows=1 loops=1)
+
+Round 2 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0309..0.031 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0203..0.0236 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0165..0.0197 rows=1 loops=1)
+
+Round 2 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.183..0.183 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0457..0.175 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0389..0.168 rows=1 loops=1)
+
+Round 3 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.12..0.12 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0362..0.113 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.03..0.106 rows=1 loops=1)
+
+Round 3 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0436..0.0437 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0298..0.0349 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.025..0.0299 rows=1 loops=1)
+
+Round 4 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.125..0.125 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.1..0.11 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0875..0.0969 rows=1 loops=1)
+
+Round 4 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.132..0.132 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0357..0.124 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0309..0.119 rows=1 loops=1)
+
+Round 5 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.118..0.118 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0336..0.111 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0281..0.105 rows=1 loops=1)
+
+Round 5 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0319..0.032 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0226..0.0266 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0185..0.0225 rows=1 loops=1)
+
+Round 6 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_plain WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_plain.total), count(0)  (cost=0.26 rows=1) (actual time=0.0433..0.0434 rows=1 loops=1)
+    -> Filter: ((orders_plain.currency = 'ILS') and (orders_plain.store_id = 1) and (orders_plain.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0311..0.0359 rows=1 loops=1)
+        -> Index lookup on orders_plain using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0252..0.0298 rows=1 loops=1)
+
+Round 6 (0 = warm-up)
+EXPLAIN ANALYZE SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS amount FROM orders_monthly WHERE tenant_id=1 AND store_id=1 AND currency='ILS' AND id = 7;
+-> Aggregate: sum(orders_monthly.total), count(0)  (cost=0.26 rows=1) (actual time=0.252..0.252 rows=1 loops=1)
+    -> Filter: ((orders_monthly.currency = 'ILS') and (orders_monthly.store_id = 1) and (orders_monthly.tenant_id = 1))  (cost=0.255 rows=0.05) (actual time=0.0252..0.244 rows=1 loops=1)
+        -> Index lookup on orders_monthly using PRIMARY (id=7)  (cost=0.255 rows=1) (actual time=0.0215..0.24 rows=1 loops=1)

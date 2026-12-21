@@ -1,0 +1,22 @@
+SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=2 GROUP BY currency ORDER BY currency;
+Baseline [['JOD', '62084', '7159435.92']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=2 GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ALL	NULL	NULL	NULL	NULL	1196365	10.00	Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=2 GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=502..502 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=502..502 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=502..502 rows=1 loops=1)
+            -> Filter: (orders_plain.tenant_id = 2)  (cost=120798 rows=119637) (actual time=0.432..464 rows=62084 loops=1)
+                -> Table scan on orders_plain  (cost=120798 rows=1.2e+6) (actual time=0.423..405 rows=1.2e+6 loops=1)
+
+S0 [['JOD', '62084', '7159435.92']]
+EXPLAIN SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=2 GROUP BY currency ORDER BY currency;
+1	SIMPLE	orders_plain	NULL	ALL	NULL	NULL	NULL	NULL	541864	10.00	Using where; Using temporary; Using filesort
+EXPLAIN ANALYZE SELECT currency,COUNT(*),SUM(total) FROM orders_plain WHERE tenant_id=2 GROUP BY currency ORDER BY currency;
+-> Sort: orders_plain.currency  (actual time=220..220 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=220..220 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=220..220 rows=1 loops=1)
+            -> Filter: (orders_plain.tenant_id = 2)  (cost=54724 rows=54186) (actual time=0.279..192 rows=62084 loops=1)
+                -> Table scan on orders_plain  (cost=54724 rows=541864) (actual time=0.274..163 rows=543422 loops=1)
+
+Verified [['JOD', '62084', '7159435.92']]

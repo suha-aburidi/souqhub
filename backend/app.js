@@ -11,6 +11,10 @@ app.use('/api/products', require('./routes/catalog.routes'));
 app.use('/api/search', require('./routes/search.routes'));
 app.use('/api/cart', require('./routes/cart.routes'));
 app.use(express.json());
+const { authenticate, authorizeRoles, requireMerchantStore } = require("./middleware/authorization");
+app.use("/api/merchant", authenticate, authorizeRoles("merchant"));
+app.get("/api/merchant/stores", require("./controllers/storeController").listStores);
+app.use("/api/merchant", requireMerchantStore, require("./routes/merchantRoutes"));
 
 app.get("/", (req, res) => {
   res.json({

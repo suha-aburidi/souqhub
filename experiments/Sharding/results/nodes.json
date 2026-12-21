@@ -1,0 +1,137 @@
+[
+  {
+    "node": "S0",
+    "uuid": "feabddcf-fb9d-11f1-bfe8-00155dd69448",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "pool": 268435456,
+    "port": "0",
+    "tenants": 90,
+    "orders": 543422,
+    "ddl": [
+      [
+        "orders_plain",
+        "CREATE TABLE `orders_plain` ("
+      ],
+      [
+        "  `id` bigint unsigned NOT NULL,"
+      ],
+      [
+        "  `tenant_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `store_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `created_at` datetime NOT NULL,"
+      ],
+      [
+        "  `status` varchar(16) NOT NULL,"
+      ],
+      [
+        "  `currency` char(3) NOT NULL,"
+      ],
+      [
+        "  `total` decimal(12,2) NOT NULL,"
+      ],
+      [
+        "  PRIMARY KEY (`id`,`created_at`),"
+      ],
+      [
+        "  KEY `idx_store` (`store_id`)"
+      ],
+      [
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      ]
+    ]
+  },
+  {
+    "node": "S1",
+    "uuid": "feabe5a0-fb9d-11f1-8104-00155dd69448",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "pool": 268435456,
+    "port": "0",
+    "tenants": 90,
+    "orders": 656578,
+    "ddl": [
+      [
+        "orders_plain",
+        "CREATE TABLE `orders_plain` ("
+      ],
+      [
+        "  `id` bigint unsigned NOT NULL,"
+      ],
+      [
+        "  `tenant_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `store_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `created_at` datetime NOT NULL,"
+      ],
+      [
+        "  `status` varchar(16) NOT NULL,"
+      ],
+      [
+        "  `currency` char(3) NOT NULL,"
+      ],
+      [
+        "  `total` decimal(12,2) NOT NULL,"
+      ],
+      [
+        "  PRIMARY KEY (`id`,`created_at`),"
+      ],
+      [
+        "  KEY `idx_store` (`store_id`)"
+      ],
+      [
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      ]
+    ]
+  },
+  {
+    "node": "Baseline",
+    "uuid": "d09ba794-fb9c-11f1-99d4-00155dd69448",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "pool": 536870912,
+    "port": "0",
+    "tenants": 180,
+    "orders": 1200000,
+    "ddl": [
+      [
+        "orders_plain",
+        "CREATE TABLE `orders_plain` ("
+      ],
+      [
+        "  `id` bigint unsigned NOT NULL,"
+      ],
+      [
+        "  `tenant_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `store_id` int unsigned NOT NULL,"
+      ],
+      [
+        "  `created_at` datetime NOT NULL,"
+      ],
+      [
+        "  `status` varchar(16) NOT NULL,"
+      ],
+      [
+        "  `currency` char(3) NOT NULL,"
+      ],
+      [
+        "  `total` decimal(12,2) NOT NULL,"
+      ],
+      [
+        "  PRIMARY KEY (`id`,`created_at`),"
+      ],
+      [
+        "  KEY `idx_store` (`store_id`)"
+      ],
+      [
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      ]
+    ]
+  }
+]
