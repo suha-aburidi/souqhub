@@ -1,18 +1,12 @@
 \# Automated Backup and Point-in-Time Recovery
 
-
-
 Project: SouqHub
 
 Group: 12
 
 Implemented by: Sally Amjad
 
-
-
 \## Automated Backup
-
-
 
 \- Database: souqhub\_backup\_lab
 
@@ -28,17 +22,11 @@ Implemented by: Sally Amjad
 
 \- Script: scheduled-backup.cmd
 
-
-
 The scheduled task was successfully triggered manually
 
 and returned exit code 0.
 
-
-
 \### Execution Log
-
-
 
 ```text
 
@@ -48,21 +36,13 @@ and returned exit code 0.
 
 ```
 
-
-
 \## Point-in-Time Recovery (PITR)
-
-
 
 A full logical backup was created with binary log
 
 coordinates using --source-data=2.
 
-
-
 \### Experiment
-
-
 
 1\. Create a full database backup.
 
@@ -80,11 +60,7 @@ coordinates using --source-data=2.
 
 8\. Verify data integrity using CHECKSUM TABLE.
 
-
-
 \### Binary Log Coordinates
-
-
 
 | Parameter | Value |
 
@@ -98,11 +74,7 @@ coordinates using --source-data=2.
 
 | Position after error | 1212 |
 
-
-
 \### Recovery Command
-
-
 
 ```bash
 
@@ -112,15 +84,9 @@ mysqlbinlog --start-position=158 --stop-position=682 \\
 
 ```
 
-
-
 Restore the base backup before applying the replay file.
 
-
-
 \### Integrity Verification
-
-
 
 | Metric | Result |
 
@@ -138,21 +104,13 @@ Restore the base backup before applying the replay file.
 
 | Valid transactions preserved | Yes |
 
-
-
 \## Recovery Objectives
 
-
-
 \### RPO — Recovery Point Objective
-
-
 
 The daily full backup targets a maximum data loss
 
 window of 24 hours, assuming successful scheduled runs.
-
-
 
 Available binary logs allow finer-grained recovery.
 
@@ -160,29 +118,17 @@ The experiment preserved all committed changes before
 
 the simulated error.
 
-
-
 \### RTO — Recovery Time Objective
 
-
-
 The proposed laboratory recovery target is five minutes.
-
-
 
 The earlier full logical restoration experiment recorded
 
 9.47 seconds of elapsed interactive recovery time.
 
-
-
 End-to-end PITR duration was not separately measured.
 
-
-
 \## Limitations
-
-
 
 \- Experiments used an isolated test database.
 
@@ -194,15 +140,10 @@ End-to-end PITR duration was not separately measured.
 
 \- Production recovery times require separate testing.
 
-
-
 \## Conclusion
-
-
 
 Point-in-time recovery successfully reversed the
 
 simulated human error while preserving valid changes
 
 made after the full backup.
-

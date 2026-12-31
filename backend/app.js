@@ -32,4 +32,8 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Automatic system health alerts
+const { startHealthAlerts } = require("./services/healthAlerts.service");
+
+startHealthAlerts();
 module.exports = app;
