@@ -627,7 +627,16 @@ function Monitoring() {
 
       <section className="sh-panel">
         <h2>Kibana Monitoring</h2>
-        <p>Log monitoring integration is pending.</p>
+        <p>View API requests, response times, and error analytics.</p>
+<a
+  className="sh-button"
+  href="http://localhost:5601/app/dashboards#/view/4c543bdc-4419-4be7-b083-451b3f969937?_g=(filters:!(),refreshInterval:(pause:!t,value:60000),time:(from:now-24h,to:now))"
+  target="_blank"
+  rel="noopener noreferrer"
+  style={{ display: "inline-block", marginTop: "12px", textDecoration: "none", color: "#ffffff", backgroundColor: "#0b655d", fontWeight: "600" }}
+>
+  Open Kibana Dashboard ↗
+</a>
       </section>
     </>
   );
