@@ -1,0 +1,47 @@
+{
+  "index_patterns": [
+    "souqhub-logs-*"
+  ],
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_shards": "1",
+        "number_of_replicas": "0"
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "route": {
+          "type": "keyword"
+        },
+        "method": {
+          "type": "keyword"
+        },
+        "level": {
+          "type": "keyword"
+        },
+        "service": {
+          "type": "keyword"
+        },
+        "requestId": {
+          "type": "keyword"
+        },
+        "responseTimeMs": {
+          "type": "double"
+        },
+        "message": {
+          "type": "text"
+        },
+        "statusCode": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "composed_of": [],
+  "priority": 200
+}
